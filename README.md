@@ -1,5 +1,7 @@
 # PC Upgrade Advisor
 
+**Live app:** https://pc-upgrade-advisor-7pbts5idc3mvimdepvhlg6.streamlit.app/
+
 A Streamlit web app for beginner and intermediate PC users.
 
 Pick your current **CPU**, **GPU**, resolution and main use case - the app:
