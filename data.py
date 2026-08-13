@@ -110,6 +110,31 @@ RESOLUTIONS = {
     "4K (3840x2160)": {"label": "4K", "cpu_factor": 1.00, "gpu_factor": 1.00},
 }
 
+MOTHERBOARDS = {
+    "AM4 B550 (e.g. MSI B550-A PRO)": {"socket": "AM4", "chipset": "B550", "memory_type": "DDR4", "memory_speed": 4400},
+    "AM4 X570": {"socket": "AM4", "chipset": "X570", "memory_type": "DDR4", "memory_speed": 4400},
+    "AM5 B650": {"socket": "AM5", "chipset": "B650", "memory_type": "DDR5", "memory_speed": 6400},
+    "AM5 B850": {"socket": "AM5", "chipset": "B850", "memory_type": "DDR5", "memory_speed": 8000},
+    "AM5 X670E": {"socket": "AM5", "chipset": "X670E", "memory_type": "DDR5", "memory_speed": 7200},
+    "LGA1700 B760 DDR5": {"socket": "LGA1700", "chipset": "B760", "memory_type": "DDR5", "memory_speed": 7200},
+    "LGA1700 Z790 DDR5": {"socket": "LGA1700", "chipset": "Z790", "memory_type": "DDR5", "memory_speed": 7800},
+    "LGA1700 B660 DDR4": {"socket": "LGA1700", "chipset": "B660", "memory_type": "DDR4", "memory_speed": 4400},
+    "LGA1200 Z490": {"socket": "LGA1200", "chipset": "Z490", "memory_type": "DDR4", "memory_speed": 4400},
+    "LGA1151 Z390": {"socket": "LGA1151", "chipset": "Z390", "memory_type": "DDR4", "memory_speed": 4400},
+    "LGA1851 Z890": {"socket": "LGA1851", "chipset": "Z890", "memory_type": "DDR5", "memory_speed": 8800},
+}
+
+RAM_KITS = {
+    "DDR4 8GB (1x8GB)": {"type": "DDR4", "capacity": 8, "speed": 3200, "sticks": 1},
+    "DDR4 16GB (2x8GB)": {"type": "DDR4", "capacity": 16, "speed": 3200, "sticks": 2},
+    "DDR4 16GB (2x8GB) 3600MHz": {"type": "DDR4", "capacity": 16, "speed": 3600, "sticks": 2},
+    "DDR4 32GB (2x16GB) 3600MHz": {"type": "DDR4", "capacity": 32, "speed": 3600, "sticks": 2},
+    "DDR5 16GB (2x8GB) 5600MHz": {"type": "DDR5", "capacity": 16, "speed": 5600, "sticks": 2},
+    "DDR5 32GB (2x16GB) 6000MHz": {"type": "DDR5", "capacity": 32, "speed": 6000, "sticks": 2},
+    "DDR5 32GB (2x16GB) 6400MHz": {"type": "DDR5", "capacity": 32, "speed": 6400, "sticks": 2},
+    "DDR5 64GB (2x32GB) 6000MHz": {"type": "DDR5", "capacity": 64, "speed": 6000, "sticks": 2},
+}
+
 USE_CASES = {
     "Casual Gaming": 1.00,
     "Competitive / High-refresh Gaming": 0.95,

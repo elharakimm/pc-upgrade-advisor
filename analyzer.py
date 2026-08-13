@@ -13,6 +13,8 @@ from data import (
     PERFORMANCE_TARGET,
     REF_CPU_PRICES,
     REF_GPU_PRICES,
+    MOTHERBOARDS,
+    RAM_KITS,
 )
 
 BUDGET_TARGETS = {
@@ -85,6 +87,81 @@ def verdict(pct: float) -> str:
     if pct <= 25:
         return "Significant bottleneck"
     return "Severe bottleneck"
+
+
+def psu_wattage(cpu_tdp: int, gpu_tdp: int) -> int:
+    import math
+
+    total = cpu_tdp + gpu_tdp
+    watts = int(math.ceil((total + 150) / 50.0) * 50)
+    return max(watts, 500)
+
+
+def check_compatibility(
+    cpu_name: str, mb_name: str, ram_name: str, gpu_name: str
+) -> list[tuple[str, str]]:
+    """Return a list of (level, message) notes about the build.
+
+    level is one of: "error", "warn", "info", "success".
+    """
+    cpu = CPUS[cpu_name]
+    mb = MOTHERBOARDS[mb_name]
+    ram = RAM_KITS[ram_name]
+    gpu = GPUS[gpu_name]
+    issues: list[tuple[str, str]] = []
+
+    if cpu["socket"] != mb["socket"]:
+        issues.append(
+            (
+                "error",
+                f"**Socket mismatch:** CPU is **{cpu['socket']}** but the "
+                f"motherboard is **{mb['socket']}**. They are physically incompatible.",
+            )
+        )
+    if ram["type"] != mb["memory_type"]:
+        issues.append(
+            (
+                "error",
+                f"**RAM type mismatch:** motherboard supports **{mb['memory_type']}** "
+                f"but the selected kit is **{ram['type']}**. "
+                f"A {mb['memory_type']} kit is required.",
+            )
+        )
+    else:
+        if ram["speed"] > mb["memory_speed"]:
+            issues.append(
+                (
+                    "warn",
+                    f"**RAM speed note:** the kit is **{ram['speed']} MT/s** but the "
+                    f"motherboard officially supports up to **{mb['memory_speed']} MT/s**. "
+                    "It will run at the supported speed (XMP/EXPO overclocking may still reach higher).",
+                )
+            )
+        if ram["speed"] > cpu["memory_speed"] and ram["type"] == cpu["memory_type"]:
+            issues.append(
+                (
+                    "info",
+                    f"CPU natively supports up to **{cpu['memory_speed']} MT/s**. "
+                    "Faster RAM will work but only with an enabled memory profile.",
+                )
+            )
+    if cpu["memory_type"] != mb["memory_type"]:
+        issues.append(
+            (
+                "error",
+                f"**Memory support mismatch:** the **{cpu_name}** officially supports "
+                f"**{cpu['memory_type']}**, while the motherboard is **{mb['memory_type']}**.",
+            )
+        )
+    if gpu["tdp"] >= 450:
+        issues.append(
+            (
+                "info",
+                "**High-power GPU detected.** Make sure your power supply has the "
+                "required 12VHPWR/16-pin cable and enough capacity.",
+            )
+        )
+    return issues
 
 
 def _cpu_option(name: str, info: dict, kind: str = "socket") -> dict:

@@ -1,29 +1,31 @@
-"""PC Upgrade Advisor - Streamlit app.
+"""PC Analyzer & Upgrade Advisor - Streamlit app.
 
-Tell us what is inside your PC and how you play; the app finds the part
-that holds your system back and recommends a concrete upgrade with an
-estimated FPS gain and a current price.
+Pick your components and how you play: the app checks compatibility and
+balance, recommends a PSU wattage, finds the part that holds your system
+back and suggests a concrete upgrade with an estimated FPS gain and a
+current price.
 """
 
 import pandas as pd
 import streamlit as st
 
-from analyzer import BUDGET_TARGETS, recommend
-from data import CPUS, GPUS, RESOLUTIONS, USE_CASES
+from analyzer import BUDGET_TARGETS, recommend, check_compatibility, psu_wattage
+from data import CPUS, GPUS, MOTHERBOARDS, RAM_KITS, RESOLUTIONS, USE_CASES
 from prices import get_price
 
 st.set_page_config(
-    page_title="PC Upgrade Advisor",
+    page_title="PC Analyzer & Upgrade Advisor",
     page_icon=":rocket:",
     layout="wide",
 )
 
 EMBED = st.query_params.get("embed", "false") == "true"
 
-st.title(":rocket: PC Upgrade Advisor")
+st.title(":rocket: PC Analyzer & Upgrade Advisor")
 st.caption(
-    "Pick your current parts and how you play. The app finds the weakest link "
-    "and suggests a concrete upgrade with an estimated FPS gain and a current price."
+    "Pick your current parts and how you play. The app checks compatibility, "
+    "finds your weakest link and suggests a concrete upgrade with an estimated "
+    "FPS gain and a current price."
 )
 
 if not EMBED:
@@ -34,6 +36,8 @@ else:
 
 cpu_name = st.selectbox("**CPU (Processor)**", options=list(CPUS.keys()), key="cpu")
 gpu_name = st.selectbox("**GPU (Graphics Card)**", options=list(GPUS.keys()), key="gpu")
+mb_name = st.selectbox("**Motherboard**", options=list(MOTHERBOARDS.keys()), key="mb")
+ram_name = st.selectbox("**RAM Kit**", options=list(RAM_KITS.keys()), key="ram")
 
 col1, col2, col3 = st.columns(3)
 with col1:
@@ -59,12 +63,27 @@ if st.session_state.get("analyzed"):
     st.divider()
 
     # ---------------------------------------------------------- metrics
-    c1, c2, c3, c4 = st.columns(4)
+    c1, c2, c3, c4, c5 = st.columns(5)
     c1.metric("CPU score", f"{cpu['score']:,}", help="Approximate performance score")
     c2.metric("GPU score", f"{gpu['score']:,}", help="Approximate performance score")
     c3.metric("Bottleneck", f"{info['pct']:.1f}%", help=f"Held back by the {info['side']}")
     c4.metric("Estimated FPS", f"{info['est_fps']:.0f}",
               help=f"Approximate FPS at {info['res']['label']} ultra settings")
+    c5.metric("Recommended PSU", f"{psu_wattage(cpu['tdp'], gpu['tdp'])} W")
+
+    # ---------------------------------------------------------- compatibility
+    issues = check_compatibility(cpu_name, mb_name, ram_name, gpu_name)
+    if issues:
+        st.subheader("Compatibility")
+        for level, message in issues:
+            if level == "error":
+                st.markdown(f":no_entry: {message}")
+            elif level == "warn":
+                st.markdown(f":warning: {message}")
+            else:
+                st.markdown(f":information_source: {message}")
+    else:
+        st.success(":white_check_mark: All components are compatible.")
 
     is_top = "top" in result["notes"]
 
